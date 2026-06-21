@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Kalkulator Weton Jodoh - Ruang Digital</title>
+    <style>
+        /* CSS UNTUK TAMPILAN */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f0f2f5; 
+            display: flex; 
+            justify-content: center; 
+            padding: 20px; 
+        }
+        .card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            max-width: 450px; 
+            width: 100%; 
+        }
+        h2 { 
+            text-align: center; 
+            color: #1a73e8; 
+            border-bottom: 2px solid #e8f0fe; 
+            padding-bottom: 10px; 
+        }
+        .input-box { 
+            margin-bottom: 15px; 
+        }
+        label { 
+            display: block; 
+            margin-bottom: 5px; 
+            font-weight: bold; 
+            color: #555; 
+        }
+        input[type="date"] { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ddd; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-size: 16px;
+        }
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background: #1a73e8; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            margin-top: 10px; 
+            font-weight: bold;
+        }
+        button:hover { 
+            background: #1557b0; 
+        }
+        .hasil-container { 
+            margin-top: 20px; 
+            padding: 15px; 
+            background: #f8f9fa; 
+            border-radius: 10px; 
+            display: none; 
+            border-left: 5px solid #1a73e8; 
+        }
+        .tibo-style { 
+            font-size: 20px; 
+            font-weight: bold; 
+            color: #d93025; 
+            margin: 10px 0;
+        }
+        .info-tabel { 
+            margin-top: 20px; 
+            font-size: 13px; 
+            color: #666; 
+            line-height: 1.6; 
+            border-top: 1px dashed #ccc;
+            padding-top: 15px;
+        }
+        hr { 
+            border: 0; 
+            border-top: 1px solid #eee; 
+            margin: 10px 0; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Kalkulator Weton Jodoh</h2>
+    
+    <div class="input-box">
+        <label>Tanggal Lahir Laki-Laki:</label>
+        <input type="date" id="tglLaki" value="">
+    </div>
+
+    <div class="input-box">
+        <label>Tanggal Lahir Perempuan:</label>
+        <input type="date" id="tglPerempuan" value="">
+    </div>
+
+    <button onclick="prosesWeton()">Cek Kecocokan Pasangan</button>
+
+    <div id="boxHasil" class="hasil-container">
+        <p><strong>Laki-Laki:</strong> <span id="resLaki"></span> (Neptu: <span id="nepLaki"></span>)</p>
+        <p><strong>Perempuan:</strong> <span id="resPerempuan"></span> (Neptu: <span id="nepPerempuan"></span>)</p>
+        <hr>
+        <p>Total Neptu: <span id="totalNeptu"></span></p>
+        <p class="tibo-style" id="hasilTibo"></p>
+        <p id="maknaTibo" style="font-style: italic; color: #333;"></p>
+    </div>
+
+    <div class="info-tabel">
+        <strong>Keterangan Hasil (Sisa Pembagian 5):</strong>
+        <ul style="padding-left: 15px; margin-top: 5px;">
+            <li><strong>1 (atau Sisa 0). Sandang:</strong> Rezeki makanan dan penghidupan lancar.</li>
+            <li><strong>2. Pangan:</strong> Bagus dalam harta dan tempat tinggal.</li>
+            <li><strong>3. Papan / Gedhong / Bejo:</strong> Cukup pakaian dan kebutuhan hidup tercukupi dengan baik.</li>
+            <li><strong>4. Lara:</strong> Banyak cobaan atau sakit.</li>
+            <li><strong>5. Pati:</strong> Berat cobaan/kesialan (Jika sisa 0 kembali ke 1, maka otomatis ke Sandang).</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // FUNGSI MENCARI HARI, PASARAN & NEPTU
+    function hitungWeton(tgl) {
+        if (!tgl) return null;
+        const d = new Date(tgl);
+        
+        const hariIndo = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const neptuHari = [5, 4, 3, 7, 8, 6, 9]; 
+        
+        const pasaranIndo = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"];
+        const neptuPasaran = [5, 9, 7, 4, 8];
+
+        // Referensi: 1 Januari 1900 adalah Senin Pahing
+        const base = new Date(1900, 0, 1); 
+        const diff = Math.floor((d - base) / (1000 * 60 * 60 * 24));
+        
+        const namaHari = hariIndo[d.getDay()];
+        const nHari = neptuHari[d.getDay()];
+        
+        const idxPasaran = (diff + 1) % 5;
+        const fixIdx = idxPasaran < 0 ? idxPasaran + 5 : idxPasaran;
+        
+        const namaPasaran = pasaranIndo[fixIdx];
+        const nPasaran = neptuPasaran[fixIdx];
+
+        return { 
+            nama: namaHari + " " + namaPasaran, 
+            neptu: nHari + nPasaran 
+        };
+    }
+
+    // FUNGSI UTAMA SAAT TOMBOL DIKLIK
+    function prosesWeton() {
+        const valLaki = document.getElementById('tglLaki').value;
+        const valCewe = document.getElementById('tglPerempuan').value;
+
+        if(!valLaki || !valCewe) {
+            alert("Mohon pilih tanggal lahir laki-laki dan perempuan terlebih dahulu.");
+            return;
+        }
+
+        const laki = hitungWeton(valLaki);
+        const cewe = hitungWeton(valCewe);
+
+        const total = laki.neptu + cewe.neptu;
+        let sisa = total % 5;
+        
+        // LOGIKA KHUSUS: Sisa 0 dianggap kembali ke urutan 1 (Sandang)
+        if (sisa === 0) sisa = 1;
+
+        const daftarTibo = {
+            1: ["Sandang", "Rezeki makanan dan penghidupan lancar."],
+            2: ["Pangan", "Bagus dalam harta dan tempat tinggal."],
+            3: ["Papan / Gedhong / Bejo", "Cukup pakaian dan kebutuhan hidup tercukupi dengan baik."],
+            4: ["Lara", "Banyak cobaan atau sakit."],
+            5: ["Pati", "Berat cobaan dan sering dikaitkan kesialan."] // Secara sistem tidak akan muncul karena dialihkan ke sisa 1
+        };
+
+        // Menampilkan Hasil ke Layar
+        document.getElementById('resLaki').innerText = laki.nama;
+        document.getElementById('nepLaki').innerText = laki.neptu;
+        document.getElementById('resPerempuan').innerText = cewe.nama;
+        document.getElementById('nepPerempuan').innerText = cewe.neptu;
+        document.getElementById('totalNeptu').innerText = total;
+        document.getElementById('hasilTibo').innerText = "Hasil: Tibo " + daftarTibo[sisa][0];
+        document.getElementById('maknaTibo').innerText = "Makna: " + daftarTibo[sisa][1];
+        
+        document.getElementById('boxHasil').style.display = "block";
+    }
+</script>
+
+</body>
+</html>
